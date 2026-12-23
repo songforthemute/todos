@@ -14,6 +14,7 @@
 ## 문서
 
 - [제품 로드맵 & 기능 스코프](docs/roadmap.md)
+- [시스템 아키텍처 & ADR](docs/architecture.md)
 - [Git Flow & 버전 관리 규칙](docs/git-flow.md)
 
 ## 시작하기
