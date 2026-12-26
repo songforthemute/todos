@@ -16,6 +16,7 @@
 - [제품 로드맵 & 기능 스코프](docs/roadmap.md)
 - [시스템 아키텍처 & ADR](docs/architecture.md)
 - [v0.1.0 데이터 모델 & 핵심 정책](docs/v0.1.0-data-model.md)
+- [v0.1.0 API 계약 (oRPC Contract)](docs/v0.1.0-api-contract.md)
 - [Git Flow & 버전 관리 규칙](docs/git-flow.md)
 
 ## 시작하기
