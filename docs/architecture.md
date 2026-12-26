@@ -40,3 +40,4 @@ todos/
 - [ADR-0002: Cloudflare Workers + D1 기반 최소 서버리스 인프라](adr/0002-cloudflare-workers-and-d1.md)
 - [ADR-0003: 모노레포 + Hono + Contract-First oRPC 채택](adr/0003-monorepo-hono-orpc.md)
 - [ADR-0004: DB 계층 Drizzle 및 인증 Better Auth 채택](adr/0004-drizzle-and-better-auth.md)
+- [ADR-0005: 경량 TS DDD · 코드 레벨 CQRS · 내부 탑다운 오케스트레이션 채택](adr/0005-lightweight-ddd-cqrs-and-orchestration.md)
