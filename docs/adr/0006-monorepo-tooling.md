@@ -13,7 +13,7 @@ Web(React), Mobile(React Native/Expo), API(Cloudflare Workers), 공유 패키지
 4. **린터 · 포매터**: `ESLint` (Flat Config + `typescript-eslint`) + `Prettier`
 5. **테스트 러너 (앱별 분리)**:
    - `packages/core`, `packages/contract`, `apps/api`, `apps/web`: `Vitest`
-   - `apps/mobile` *(추후 추가 시)*: `Jest` (`jest-expo`)
+   - `apps/mobile`, `apps/desktop`: `Jest` (`jest-expo` / RN Jest)
 
 ## 검토한 대안 및 선택 사유
 - **패키지 매니저 (`pnpm` vs `Bun` vs `npm workspaces`)**:
