@@ -1,0 +1,17 @@
+{
+  "name": "@todos/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@orpc/openapi": "^1.0.0",
+    "@orpc/server": "^1.0.0",
+    "@todos/contract": "workspace:*",
+    "@todos/core": "workspace:*",
+    "hono": "^4.7.4"
+  }
+}

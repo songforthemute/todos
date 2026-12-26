@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "todos",
+    "slug": "todos",
+    "version": "0.1.0",
+    "scheme": "todos",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.songforthemute.todos"
+    },
+    "android": {
+      "package": "com.songforthemute.todos"
+    }
+  }
+}
