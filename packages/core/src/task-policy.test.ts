@@ -9,14 +9,14 @@ import { canAddSubtask, classifyTodayBucket, computeNextDueAt } from "./task-pol
 
 const KST = "Asia/Seoul";
 
-describe("classifyTodayBucket", () => {
+describe("classifyTodayBucket (오늘/이월 분류)", () => {
   // 2026-12-27 00:30 KST (= 2026-12-26 15:30 UTC)
   const nowKstMidnight = localDateTimeToTimestamp(
     { year: 2026, month: 12, day: 27, hour: 0, minute: 30, second: 0 },
     KST,
   );
 
-  it("classifies overdue, today, and upcoming correctly across UTC/KST day boundary", () => {
+  it("UTC/KST 날짜 경계에서도 밀린 일(overdue), 오늘(today), 예정(upcoming)을 정확히 분류한다", () => {
     expect(
       classifyTodayBucket({
         status: "todo",
@@ -48,7 +48,7 @@ describe("classifyTodayBucket", () => {
     ).toBe("upcoming");
   });
 
-  it("returns inactive for done/wont_do and unscheduled for null scheduledAt", () => {
+  it("완료·안 함 상태는 inactive로, 예정일이 없으면 unscheduled로 분류한다", () => {
     expect(
       classifyTodayBucket({
         status: "done",
@@ -81,8 +81,8 @@ describe("classifyTodayBucket", () => {
   });
 });
 
-describe("computeNextDueAt", () => {
-  it("preserves calendar day offset between scheduledAt and dueAt for recurring tasks", () => {
+describe("computeNextDueAt (반복 시 마감일 오프셋 유지)", () => {
+  it("반복 할 일 이동 시 기존 scheduledAt과 dueAt 사이의 일수 차이를 유지한다", () => {
     const previousScheduledAt = toAllDayTimestamp({ year: 2026, month: 1, day: 28 });
     const nextScheduledAt = toAllDayTimestamp({ year: 2026, month: 2, day: 28 });
     const previousDueAt = toAllDayTimestamp({ year: 2026, month: 1, day: 31 }); // +3 days after scheduledAt
@@ -100,7 +100,7 @@ describe("computeNextDueAt", () => {
     expect(fromAllDayTimestamp(nextDueAt!)).toEqual({ year: 2026, month: 3, day: 3 });
   });
 
-  it("preserves local time when dueAt has time", () => {
+  it("시간 지정 마감일(hasDueTime=true)은 이동 후에도 로컬 시각을 유지한다", () => {
     const previousScheduledAt = toAllDayTimestamp({ year: 2026, month: 12, day: 27 });
     const nextScheduledAt = toAllDayTimestamp({ year: 2027, month: 1, day: 3 });
     const previousDueAt = localDateTimeToTimestamp(
@@ -129,8 +129,8 @@ describe("computeNextDueAt", () => {
   });
 });
 
-describe("canAddSubtask", () => {
-  it("enforces MAX_SUBTASK_DEPTH = 2", () => {
+describe("canAddSubtask (하위 할 일 최대 깊이)", () => {
+  it("하위 할 일 깊이를 최대 2단계(MAX_SUBTASK_DEPTH=2)로 제한한다", () => {
     expect(canAddSubtask(0)).toBe(true);
     expect(canAddSubtask(1)).toBe(true);
     expect(canAddSubtask(2)).toBe(false);

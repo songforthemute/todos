@@ -10,8 +10,8 @@ import { calcNextOccurrence } from "./recurrence";
 const KST = "Asia/Seoul";
 const NY = "America/New_York";
 
-describe("calcNextOccurrence", () => {
-  it("handles daily recurrence with interval", () => {
+describe("calcNextOccurrence (달력 반복 계산)", () => {
+  it("일간 반복 간격(interval)만큼 날짜를 이동한다", () => {
     const baseAt = toAllDayTimestamp({ year: 2026, month: 12, day: 27 });
     const next = calcNextOccurrence({
       baseAt,
@@ -24,7 +24,7 @@ describe("calcNextOccurrence", () => {
     expect(fromAllDayTimestamp(next)).toEqual({ year: 2026, month: 12, day: 30 });
   });
 
-  it("distinguishes 4 weeks (+28 days) from 1 month (same day next month)", () => {
+  it("4주 뒤(+28일)와 한 달 뒤(+1개월)를 구분해 계산한다", () => {
     const jan15 = toAllDayTimestamp({ year: 2026, month: 1, day: 15 });
 
     const fourWeeksLater = calcNextOccurrence({
@@ -47,7 +47,7 @@ describe("calcNextOccurrence", () => {
     expect(fromAllDayTimestamp(oneMonthLater)).toEqual({ year: 2026, month: 2, day: 15 });
   });
 
-  it("clamps months without 30/31 days and preserves anchorDay across subsequent months", () => {
+  it("30·31일이 없는 달은 월말로 클램핑하고 다음 달에는 기준일(anchorDay)을 복원한다", () => {
     const rule = { frequency: "monthly" as const, interval: 1, anchorDay: 31 };
 
     const jan31 = toAllDayTimestamp({ year: 2026, month: 1, day: 31 });
@@ -88,7 +88,7 @@ describe("calcNextOccurrence", () => {
     expect(fromAllDayTimestamp(may)).toEqual({ year: 2026, month: 5, day: 31 });
   });
 
-  it("handles leap year February 29 for monthly and yearly recurrence", () => {
+  it("윤년 2월 29일의 월간·연간 반복을 정확히 처리한다", () => {
     const jan31Leap = toAllDayTimestamp({ year: 2024, month: 1, day: 31 });
     const feb29Leap = calcNextOccurrence({
       baseAt: jan31Leap,
@@ -125,7 +125,7 @@ describe("calcNextOccurrence", () => {
     expect(fromAllDayTimestamp(y2028)).toEqual({ year: 2028, month: 2, day: 29 });
   });
 
-  it("handles weekly multi-weekday recurrence across week boundaries and intervals", () => {
+  it("주간 다중 요일 반복 시 주 경계와 간격(interval)을 반영한다", () => {
     // 2026-12-28 is Monday (1), 2026-12-30 is Wednesday (3), 2027-01-01 is Friday (5)
     const mon = toAllDayTimestamp({ year: 2026, month: 12, day: 28 });
     const wed = calcNextOccurrence({
@@ -149,7 +149,7 @@ describe("calcNextOccurrence", () => {
     expect(fromAllDayTimestamp(nextIntervalMon)).toEqual({ year: 2027, month: 1, day: 11 });
   });
 
-  it("supports after_completion recurrence based on completedAt in user timezone", () => {
+  it("완료일 기준(after_completion) 반복은 유저 타임존 기준 완료일로부터 계산한다", () => {
     const scheduled = toAllDayTimestamp({ year: 2026, month: 12, day: 1 });
     // 2026-12-10 00:30 KST = 2026-12-09 15:30 UTC
     const completedAt = localDateTimeToTimestamp(
@@ -169,7 +169,7 @@ describe("calcNextOccurrence", () => {
     expect(fromAllDayTimestamp(next)).toEqual({ year: 2026, month: 12, day: 24 });
   });
 
-  it("preserves local wall-clock time for timed tasks across DST transitions", () => {
+  it("시간 지정 할 일은 서머타임(DST) 전환 이후에도 로컬 시각을 유지한다", () => {
     // 2026-03-08 is US spring-forward DST transition day in America/New_York
     const beforeDst = localDateTimeToTimestamp(
       { year: 2026, month: 3, day: 7, hour: 9, minute: 30, second: 0 },
@@ -194,7 +194,7 @@ describe("calcNextOccurrence", () => {
     });
   });
 
-  it("rejects non-positive or non-integer intervals", () => {
+  it("간격(interval)이 1 미만이거나 정수가 아니면 RangeError를 던진다", () => {
     const baseAt = toAllDayTimestamp({ year: 2026, month: 12, day: 27 });
     expect(() =>
       calcNextOccurrence({
