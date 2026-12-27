@@ -9,13 +9,41 @@ import {
   toAllDayTimestamp,
 } from "./date";
 
-export type TaskStatus = "todo" | "done" | "wont_do";
-export type TaskPriority = 0 | 1 | 2 | 3;
-export type MissPolicy = "rollover" | "skip";
+export const TASK_STATUS = {
+  TODO: "todo",
+  DONE: "done",
+  WONT_DO: "wont_do",
+} as const;
+
+export type TaskStatus = (typeof TASK_STATUS)[keyof typeof TASK_STATUS];
+
+export const TASK_PRIORITY = {
+  NONE: 0,
+  LOW: 1,
+  MEDIUM: 2,
+  HIGH: 3,
+} as const;
+
+export type TaskPriority = (typeof TASK_PRIORITY)[keyof typeof TASK_PRIORITY];
+
+export const MISS_POLICY = {
+  ROLLOVER: "rollover",
+  SKIP: "skip",
+} as const;
+
+export type MissPolicy = (typeof MISS_POLICY)[keyof typeof MISS_POLICY];
 
 export const MAX_SUBTASK_DEPTH = 2;
 
-export type TodayBucket = "overdue" | "today" | "upcoming" | "unscheduled" | "inactive";
+export const TODAY_BUCKET = {
+  OVERDUE: "overdue",
+  TODAY: "today",
+  UPCOMING: "upcoming",
+  UNSCHEDULED: "unscheduled",
+  INACTIVE: "inactive",
+} as const;
+
+export type TodayBucket = (typeof TODAY_BUCKET)[keyof typeof TODAY_BUCKET];
 
 export interface ClassifyTodayBucketInput {
   status: TaskStatus;
@@ -28,12 +56,12 @@ export interface ClassifyTodayBucketInput {
 export function classifyTodayBucket(input: ClassifyTodayBucketInput): TodayBucket {
   const { status, scheduledAt, hasScheduledTime, now, timezone } = input;
 
-  if (status !== "todo") {
-    return "inactive";
+  if (status !== TASK_STATUS.TODO) {
+    return TODAY_BUCKET.INACTIVE;
   }
 
   if (scheduledAt === null) {
-    return "unscheduled";
+    return TODAY_BUCKET.UNSCHEDULED;
   }
 
   const today = getLocalDateParts(now, timezone);
@@ -42,9 +70,9 @@ export function classifyTodayBucket(input: ClassifyTodayBucketInput): TodayBucke
     : fromAllDayTimestamp(scheduledAt);
   const cmp = compareLocalDates(taskDate, today);
 
-  if (cmp < 0) return "overdue";
-  if (cmp === 0) return "today";
-  return "upcoming";
+  if (cmp < 0) return TODAY_BUCKET.OVERDUE;
+  if (cmp === 0) return TODAY_BUCKET.TODAY;
+  return TODAY_BUCKET.UPCOMING;
 }
 
 export interface ComputeNextDueAtInput {

@@ -12,25 +12,39 @@ import {
   type Weekday,
 } from "./date";
 
-export type RecurrenceType = "fixed" | "after_completion";
+export const RECURRENCE_TYPE = {
+  FIXED: "fixed",
+  AFTER_COMPLETION: "after_completion",
+} as const;
+
+export type RecurrenceType = (typeof RECURRENCE_TYPE)[keyof typeof RECURRENCE_TYPE];
+
+export const RECURRENCE_FREQUENCY = {
+  DAILY: "daily",
+  WEEKLY: "weekly",
+  MONTHLY: "monthly",
+  YEARLY: "yearly",
+} as const;
+
+export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCY)[keyof typeof RECURRENCE_FREQUENCY];
 
 export type RecurrenceRule =
   | {
-      frequency: "daily";
+      frequency: typeof RECURRENCE_FREQUENCY.DAILY;
       interval: number;
     }
   | {
-      frequency: "weekly";
+      frequency: typeof RECURRENCE_FREQUENCY.WEEKLY;
       interval: number;
       weekdays?: Weekday[];
     }
   | {
-      frequency: "monthly";
+      frequency: typeof RECURRENCE_FREQUENCY.MONTHLY;
       interval: number;
       anchorDay?: number;
     }
   | {
-      frequency: "yearly";
+      frequency: typeof RECURRENCE_FREQUENCY.YEARLY;
       interval: number;
       anchorMonth?: number;
       anchorDay?: number;
@@ -75,7 +89,7 @@ export function calcNextOccurrence(input: CalcNextOccurrenceInput): number {
   }
 
   const baseDate: LocalDateParts =
-    recurrenceType === "after_completion"
+    recurrenceType === RECURRENCE_TYPE.AFTER_COMPLETION
       ? getLocalDateParts(completedAt ?? baseAt, timezone)
       : hasTime
         ? getLocalDateParts(baseAt, timezone)
@@ -83,16 +97,16 @@ export function calcNextOccurrence(input: CalcNextOccurrenceInput): number {
 
   let nextDate: LocalDateParts;
   switch (rule.frequency) {
-    case "daily":
+    case RECURRENCE_FREQUENCY.DAILY:
       nextDate = addDaysToLocalDate(baseDate, rule.interval);
       break;
-    case "weekly":
+    case RECURRENCE_FREQUENCY.WEEKLY:
       nextDate = calcNextWeeklyDate(baseDate, rule.interval, rule.weekdays);
       break;
-    case "monthly":
+    case RECURRENCE_FREQUENCY.MONTHLY:
       nextDate = addMonthsToLocalDate(baseDate, rule.interval, rule.anchorDay);
       break;
-    case "yearly":
+    case RECURRENCE_FREQUENCY.YEARLY:
       nextDate = addYearsToLocalDate(baseDate, rule.interval, rule.anchorMonth, rule.anchorDay);
       break;
   }

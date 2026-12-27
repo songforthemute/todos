@@ -5,7 +5,13 @@ import {
   localDateTimeToTimestamp,
   toAllDayTimestamp,
 } from "./date";
-import { canAddSubtask, classifyTodayBucket, computeNextDueAt } from "./task-policy";
+import {
+  canAddSubtask,
+  classifyTodayBucket,
+  computeNextDueAt,
+  TASK_STATUS,
+  TODAY_BUCKET,
+} from "./task-policy";
 
 const KST = "Asia/Seoul";
 
@@ -19,65 +25,65 @@ describe("classifyTodayBucket (오늘/이월 분류)", () => {
   it("UTC/KST 날짜 경계에서도 밀린 일(overdue), 오늘(today), 예정(upcoming)을 정확히 분류한다", () => {
     expect(
       classifyTodayBucket({
-        status: "todo",
+        status: TASK_STATUS.TODO,
         scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 26 }),
         hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
-    ).toBe("overdue");
+    ).toBe(TODAY_BUCKET.OVERDUE);
 
     expect(
       classifyTodayBucket({
-        status: "todo",
+        status: TASK_STATUS.TODO,
         scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
         hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
-    ).toBe("today");
+    ).toBe(TODAY_BUCKET.TODAY);
 
     expect(
       classifyTodayBucket({
-        status: "todo",
+        status: TASK_STATUS.TODO,
         scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 28 }),
         hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
-    ).toBe("upcoming");
+    ).toBe(TODAY_BUCKET.UPCOMING);
   });
 
   it("완료·안 함 상태는 inactive로, 예정일이 없으면 unscheduled로 분류한다", () => {
     expect(
       classifyTodayBucket({
-        status: "done",
+        status: TASK_STATUS.DONE,
         scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
         hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
-    ).toBe("inactive");
+    ).toBe(TODAY_BUCKET.INACTIVE);
 
     expect(
       classifyTodayBucket({
-        status: "wont_do",
+        status: TASK_STATUS.WONT_DO,
         scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
         hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
-    ).toBe("inactive");
+    ).toBe(TODAY_BUCKET.INACTIVE);
 
     expect(
       classifyTodayBucket({
-        status: "todo",
+        status: TASK_STATUS.TODO,
         scheduledAt: null,
         hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
-    ).toBe("unscheduled");
+    ).toBe(TODAY_BUCKET.UNSCHEDULED);
   });
 });
 

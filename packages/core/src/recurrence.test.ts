@@ -5,7 +5,7 @@ import {
   localDateTimeToTimestamp,
   toAllDayTimestamp,
 } from "./date";
-import { calcNextOccurrence } from "./recurrence";
+import { calcNextOccurrence, RECURRENCE_FREQUENCY, RECURRENCE_TYPE } from "./recurrence";
 
 const KST = "Asia/Seoul";
 const NY = "America/New_York";
@@ -17,8 +17,8 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       baseAt,
       hasTime: false,
       timezone: KST,
-      rule: { frequency: "daily", interval: 3 },
-      recurrenceType: "fixed",
+      rule: { frequency: RECURRENCE_FREQUENCY.DAILY, interval: 3 },
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
 
     expect(fromAllDayTimestamp(next)).toEqual({ year: 2026, month: 12, day: 30 });
@@ -31,16 +31,16 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       baseAt: jan15,
       hasTime: false,
       timezone: KST,
-      rule: { frequency: "weekly", interval: 4 },
-      recurrenceType: "fixed",
+      rule: { frequency: RECURRENCE_FREQUENCY.WEEKLY, interval: 4 },
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
 
     const oneMonthLater = calcNextOccurrence({
       baseAt: jan15,
       hasTime: false,
       timezone: KST,
-      rule: { frequency: "monthly", interval: 1 },
-      recurrenceType: "fixed",
+      rule: { frequency: RECURRENCE_FREQUENCY.MONTHLY, interval: 1 },
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
 
     expect(fromAllDayTimestamp(fourWeeksLater)).toEqual({ year: 2026, month: 2, day: 12 });
@@ -48,7 +48,7 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
   });
 
   it("30·31일이 없는 달은 월말로 클램핑하고 다음 달에는 기준일(anchorDay)을 복원한다", () => {
-    const rule = { frequency: "monthly" as const, interval: 1, anchorDay: 31 };
+    const rule = { frequency: RECURRENCE_FREQUENCY.MONTHLY, interval: 1, anchorDay: 31 };
 
     const jan31 = toAllDayTimestamp({ year: 2026, month: 1, day: 31 });
     const feb = calcNextOccurrence({
@@ -56,7 +56,7 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       hasTime: false,
       timezone: KST,
       rule,
-      recurrenceType: "fixed",
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     expect(fromAllDayTimestamp(feb)).toEqual({ year: 2026, month: 2, day: 28 });
 
@@ -65,7 +65,7 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       hasTime: false,
       timezone: KST,
       rule,
-      recurrenceType: "fixed",
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     expect(fromAllDayTimestamp(mar)).toEqual({ year: 2026, month: 3, day: 31 });
 
@@ -74,7 +74,7 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       hasTime: false,
       timezone: KST,
       rule,
-      recurrenceType: "fixed",
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     expect(fromAllDayTimestamp(apr)).toEqual({ year: 2026, month: 4, day: 30 });
 
@@ -83,7 +83,7 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       hasTime: false,
       timezone: KST,
       rule,
-      recurrenceType: "fixed",
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     expect(fromAllDayTimestamp(may)).toEqual({ year: 2026, month: 5, day: 31 });
   });
@@ -94,13 +94,13 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       baseAt: jan31Leap,
       hasTime: false,
       timezone: KST,
-      rule: { frequency: "monthly", interval: 1, anchorDay: 31 },
-      recurrenceType: "fixed",
+      rule: { frequency: RECURRENCE_FREQUENCY.MONTHLY, interval: 1, anchorDay: 31 },
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     expect(fromAllDayTimestamp(feb29Leap)).toEqual({ year: 2024, month: 2, day: 29 });
 
     const yearlyRule = {
-      frequency: "yearly" as const,
+      frequency: RECURRENCE_FREQUENCY.YEARLY,
       interval: 1,
       anchorMonth: 2,
       anchorDay: 29,
@@ -111,7 +111,7 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       hasTime: false,
       timezone: KST,
       rule: yearlyRule,
-      recurrenceType: "fixed",
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     expect(fromAllDayTimestamp(y2025)).toEqual({ year: 2025, month: 2, day: 28 });
 
@@ -120,7 +120,7 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       hasTime: false,
       timezone: KST,
       rule: yearlyRule,
-      recurrenceType: "fixed",
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     expect(fromAllDayTimestamp(y2028)).toEqual({ year: 2028, month: 2, day: 29 });
   });
@@ -132,8 +132,8 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       baseAt: mon,
       hasTime: false,
       timezone: KST,
-      rule: { frequency: "weekly", interval: 2, weekdays: [1, 3, 5] },
-      recurrenceType: "fixed",
+      rule: { frequency: RECURRENCE_FREQUENCY.WEEKLY, interval: 2, weekdays: [1, 3, 5] },
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     expect(fromAllDayTimestamp(wed)).toEqual({ year: 2026, month: 12, day: 30 });
 
@@ -142,8 +142,8 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       baseAt: fri,
       hasTime: false,
       timezone: KST,
-      rule: { frequency: "weekly", interval: 2, weekdays: [1, 3, 5] },
-      recurrenceType: "fixed",
+      rule: { frequency: RECURRENCE_FREQUENCY.WEEKLY, interval: 2, weekdays: [1, 3, 5] },
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
     // Friday Jan 1 + 10 days (skip 1 week, land on Monday Jan 11)
     expect(fromAllDayTimestamp(nextIntervalMon)).toEqual({ year: 2027, month: 1, day: 11 });
@@ -161,8 +161,8 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       baseAt: scheduled,
       hasTime: false,
       timezone: KST,
-      rule: { frequency: "daily", interval: 14 },
-      recurrenceType: "after_completion",
+      rule: { frequency: RECURRENCE_FREQUENCY.DAILY, interval: 14 },
+      recurrenceType: RECURRENCE_TYPE.AFTER_COMPLETION,
       completedAt,
     });
 
@@ -180,8 +180,8 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
       baseAt: beforeDst,
       hasTime: true,
       timezone: NY,
-      rule: { frequency: "daily", interval: 2 },
-      recurrenceType: "fixed",
+      rule: { frequency: RECURRENCE_FREQUENCY.DAILY, interval: 2 },
+      recurrenceType: RECURRENCE_TYPE.FIXED,
     });
 
     expect(getLocalDateTimeParts(afterDst, NY)).toEqual({
@@ -201,8 +201,8 @@ describe("calcNextOccurrence (달력 반복 계산)", () => {
         baseAt,
         hasTime: false,
         timezone: KST,
-        rule: { frequency: "daily", interval: 0 },
-        recurrenceType: "fixed",
+        rule: { frequency: RECURRENCE_FREQUENCY.DAILY, interval: 0 },
+        recurrenceType: RECURRENCE_TYPE.FIXED,
       }),
     ).toThrow(RangeError);
   });
