@@ -20,8 +20,8 @@ describe("classifyTodayBucket", () => {
     expect(
       classifyTodayBucket({
         status: "todo",
-        doAt: toAllDayTimestamp({ year: 2026, month: 12, day: 26 }),
-        hasDoTime: false,
+        scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 26 }),
+        hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
@@ -30,8 +30,8 @@ describe("classifyTodayBucket", () => {
     expect(
       classifyTodayBucket({
         status: "todo",
-        doAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
-        hasDoTime: false,
+        scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
+        hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
@@ -40,20 +40,20 @@ describe("classifyTodayBucket", () => {
     expect(
       classifyTodayBucket({
         status: "todo",
-        doAt: toAllDayTimestamp({ year: 2026, month: 12, day: 28 }),
-        hasDoTime: false,
+        scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 28 }),
+        hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
     ).toBe("upcoming");
   });
 
-  it("returns inactive for done/wont_do and unscheduled for null doAt", () => {
+  it("returns inactive for done/wont_do and unscheduled for null scheduledAt", () => {
     expect(
       classifyTodayBucket({
         status: "done",
-        doAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
-        hasDoTime: false,
+        scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
+        hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
@@ -62,8 +62,8 @@ describe("classifyTodayBucket", () => {
     expect(
       classifyTodayBucket({
         status: "wont_do",
-        doAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
-        hasDoTime: false,
+        scheduledAt: toAllDayTimestamp({ year: 2026, month: 12, day: 27 }),
+        hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
@@ -72,8 +72,8 @@ describe("classifyTodayBucket", () => {
     expect(
       classifyTodayBucket({
         status: "todo",
-        doAt: null,
-        hasDoTime: false,
+        scheduledAt: null,
+        hasScheduledTime: false,
         now: nowKstMidnight,
         timezone: KST,
       }),
@@ -82,15 +82,15 @@ describe("classifyTodayBucket", () => {
 });
 
 describe("computeNextDueAt", () => {
-  it("preserves calendar day offset between doAt and dueAt for recurring tasks", () => {
-    const previousDoAt = toAllDayTimestamp({ year: 2026, month: 1, day: 28 });
-    const nextDoAt = toAllDayTimestamp({ year: 2026, month: 2, day: 28 });
-    const previousDueAt = toAllDayTimestamp({ year: 2026, month: 1, day: 31 }); // +3 days after doAt
+  it("preserves calendar day offset between scheduledAt and dueAt for recurring tasks", () => {
+    const previousScheduledAt = toAllDayTimestamp({ year: 2026, month: 1, day: 28 });
+    const nextScheduledAt = toAllDayTimestamp({ year: 2026, month: 2, day: 28 });
+    const previousDueAt = toAllDayTimestamp({ year: 2026, month: 1, day: 31 }); // +3 days after scheduledAt
 
     const nextDueAt = computeNextDueAt({
-      previousDoAt,
-      nextDoAt,
-      hasDoTime: false,
+      previousScheduledAt,
+      nextScheduledAt,
+      hasScheduledTime: false,
       previousDueAt,
       hasDueTime: false,
       timezone: KST,
@@ -101,17 +101,17 @@ describe("computeNextDueAt", () => {
   });
 
   it("preserves local time when dueAt has time", () => {
-    const previousDoAt = toAllDayTimestamp({ year: 2026, month: 12, day: 27 });
-    const nextDoAt = toAllDayTimestamp({ year: 2027, month: 1, day: 3 });
+    const previousScheduledAt = toAllDayTimestamp({ year: 2026, month: 12, day: 27 });
+    const nextScheduledAt = toAllDayTimestamp({ year: 2027, month: 1, day: 3 });
     const previousDueAt = localDateTimeToTimestamp(
       { year: 2026, month: 12, day: 29, hour: 18, minute: 0, second: 0 },
       KST,
     );
 
     const nextDueAt = computeNextDueAt({
-      previousDoAt,
-      nextDoAt,
-      hasDoTime: false,
+      previousScheduledAt,
+      nextScheduledAt,
+      hasScheduledTime: false,
       previousDueAt,
       hasDueTime: true,
       timezone: KST,

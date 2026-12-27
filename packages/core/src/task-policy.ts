@@ -19,25 +19,27 @@ export type TodayBucket = "overdue" | "today" | "upcoming" | "unscheduled" | "in
 
 export interface ClassifyTodayBucketInput {
   status: TaskStatus;
-  doAt: number | null;
-  hasDoTime: boolean;
+  scheduledAt: number | null;
+  hasScheduledTime: boolean;
   now: number;
   timezone: string;
 }
 
 export function classifyTodayBucket(input: ClassifyTodayBucketInput): TodayBucket {
-  const { status, doAt, hasDoTime, now, timezone } = input;
+  const { status, scheduledAt, hasScheduledTime, now, timezone } = input;
 
   if (status !== "todo") {
     return "inactive";
   }
 
-  if (doAt === null) {
+  if (scheduledAt === null) {
     return "unscheduled";
   }
 
   const today = getLocalDateParts(now, timezone);
-  const taskDate = hasDoTime ? getLocalDateParts(doAt, timezone) : fromAllDayTimestamp(doAt);
+  const taskDate = hasScheduledTime
+    ? getLocalDateParts(scheduledAt, timezone)
+    : fromAllDayTimestamp(scheduledAt);
   const cmp = compareLocalDates(taskDate, today);
 
   if (cmp < 0) return "overdue";
@@ -46,32 +48,39 @@ export function classifyTodayBucket(input: ClassifyTodayBucketInput): TodayBucke
 }
 
 export interface ComputeNextDueAtInput {
-  previousDoAt: number;
-  nextDoAt: number;
-  hasDoTime: boolean;
+  previousScheduledAt: number;
+  nextScheduledAt: number;
+  hasScheduledTime: boolean;
   previousDueAt: number | null;
   hasDueTime: boolean;
   timezone: string;
 }
 
 export function computeNextDueAt(input: ComputeNextDueAtInput): number | null {
-  const { previousDoAt, nextDoAt, hasDoTime, previousDueAt, hasDueTime, timezone } = input;
+  const {
+    previousScheduledAt,
+    nextScheduledAt,
+    hasScheduledTime,
+    previousDueAt,
+    hasDueTime,
+    timezone,
+  } = input;
 
   if (previousDueAt === null) {
     return null;
   }
 
-  const prevDoDate = hasDoTime
-    ? getLocalDateParts(previousDoAt, timezone)
-    : fromAllDayTimestamp(previousDoAt);
-  const nextDoDate = hasDoTime
-    ? getLocalDateParts(nextDoAt, timezone)
-    : fromAllDayTimestamp(nextDoAt);
+  const prevScheduledDate = hasScheduledTime
+    ? getLocalDateParts(previousScheduledAt, timezone)
+    : fromAllDayTimestamp(previousScheduledAt);
+  const nextScheduledDate = hasScheduledTime
+    ? getLocalDateParts(nextScheduledAt, timezone)
+    : fromAllDayTimestamp(nextScheduledAt);
   const prevDueDate = hasDueTime
     ? getLocalDateParts(previousDueAt, timezone)
     : fromAllDayTimestamp(previousDueAt);
 
-  const dayDelta = diffLocalDays(prevDoDate, nextDoDate);
+  const dayDelta = diffLocalDays(prevScheduledDate, nextScheduledDate);
   const nextDueDate = addDaysToLocalDate(prevDueDate, dayDelta);
 
   if (!hasDueTime) {
