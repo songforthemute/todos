@@ -1,9 +1,9 @@
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { implement } from "@orpc/server";
-import { apiContract } from "@todos/contract";
+import { healthContract } from "@todos/contract";
 import { Hono } from "hono";
 
-const os = implement(apiContract);
+const os = implement({ health: healthContract });
 
 const router = os.router({
   health: os.health.handler(() => ({

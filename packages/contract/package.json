@@ -7,10 +7,12 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@orpc/contract": "^1.0.0",
+    "@todos/core": "workspace:*",
     "zod": "^3.24.2"
   }
 }
