@@ -146,6 +146,9 @@ importers:
       '@orpc/contract':
         specifier: ^1.0.0
         version: 1.17.4
+      '@todos/core':
+        specifier: workspace:*
+        version: link:../core
       zod:
         specifier: ^3.24.2
         version: 3.25.76
